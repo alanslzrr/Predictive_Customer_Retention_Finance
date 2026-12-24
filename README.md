@@ -1,110 +1,62 @@
 # Credit Card Customer Churn Prediction
 
-## Technologies Used
+Binary classification of credit card customers who close their account. The project is a single notebook, written in Spanish, that explores and cleans 10,127 customer records and compares four classifiers: LightGBM, random forest, decision tree and Gaussian naive Bayes. The selected LightGBM model reaches 97.0% accuracy on a held-out split where always predicting "no churn" gives 83.8%, and finds 325 of the 368 customers who left.
 
-[![Python](https://img.shields.io/badge/Python-3.8%2B-blue?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Pandas](https://img.shields.io/badge/Pandas-1.0%2B-150458?style=for-the-badge&logo=pandas&logoColor=white)](https://pandas.pydata.org/)
-[![NumPy](https://img.shields.io/badge/NumPy-1.18%2B-013243?style=for-the-badge&logo=numpy&logoColor=white)](https://numpy.org/)
-[![Scikit-learn](https://img.shields.io/badge/Scikit--learn-0.24%2B-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
-[![Matplotlib](https://img.shields.io/badge/Matplotlib-3.3%2B-11557c?style=for-the-badge&logo=python&logoColor=white)](https://matplotlib.org/)
-[![Seaborn](https://img.shields.io/badge/Seaborn-0.11%2B-76b900?style=for-the-badge&logo=python&logoColor=white)](https://seaborn.pydata.org/)
-[![LightGBM](https://img.shields.io/badge/LightGBM-3.2%2B-2980b9?style=for-the-badge&logo=microsoft&logoColor=white)](https://lightgbm.readthedocs.io/)
-[![Jupyter](https://img.shields.io/badge/Jupyter-6.1%2B-F37626?style=for-the-badge&logo=jupyter&logoColor=white)](https://jupyter.org/)
+**Technologies:** Python, pandas, scikit-learn, LightGBM, imbalanced-learn, Matplotlib, seaborn, Plotly, Jupyter.
 
+<p align="center">
+  <img src="docs/images/model_comparison.png" alt="Bar chart of precision and recall for the churn class: LightGBM 92.6% and 88.3%, decision tree 80.5% and 80.7%, random forest 73.3% and 94.6%, naive Bayes 61.9% and 65.8%" width="760">
+</p>
 
-## Project Overview
-This project implements a machine learning-based system to predict customer churn for a financial institution's credit card business. Customer churn, or attrition, is a critical challenge faced by financial companies. The ability to predict and understand factors contributing to customer attrition can significantly impact the profitability and success of a financial entity.
+## Results
 
-## Problem Statement
-The main objectives of this project are:
-1. Analyze and understand the factors contributing to customer churn in credit card services.
-2. Develop predictive models to identify customers at risk of churning.
-3. Provide insights and recommendations for customer retention strategies.
+Metrics saved in the notebook for the test split of 2,276 customers. Precision, recall and F1 refer to the churn class.
 
-## Dataset
-The dataset contains demographic attributes of customers, as well as information related to their credit cards, including:
-- Customer age, gender, and dependent count
-- Education level and marital status
-- Income category
-- Card category and credit limit
-- Transaction history and account activity
+| Model | Accuracy | Precision | Recall | F1 | ROC AUC |
+|---|---:|---:|---:|---:|---:|
+| LightGBM, tuned with grid search | 97.0% | 92.6% | 88.3% | 90.4% | 0.993 |
+| Decision tree | 93.7% | 80.5% | 80.7% | 80.6% | 0.885 |
+| Random forest, trained on undersampled data | 93.5% | 73.3% | 94.6% | 82.6% | 0.986 |
+| Gaussian naive Bayes | 87.9% | 61.9% | 65.8% | 63.8% | 0.872 |
+| Majority-class baseline | 83.8% | – | 0% | – | 0.5 |
 
-## Technologies Used
-- **Python**: Primary programming language
-- **Data Manipulation**: Pandas, NumPy
-- **Machine Learning**: Scikit-learn, LightGBM
-- **Data Visualization**: Matplotlib, Seaborn
-- **Development Environment**: Jupyter Notebooks
+LightGBM produces 26 false alarms and misses 43 churned customers. The random forest misses fewer, but about one in four of its churn predictions is wrong. In five-fold cross-validation on the training split, LightGBM obtains a mean accuracy of 97.0% with a standard deviation of 0.25 points; these are the same folds that selected its hyperparameters.
 
-## Project Structure
-The project follows a structured data science approach:
+The transaction amount, its change between quarters and the number of transactions are the three most used variables in LightGBM.
 
-1. **Data Acquisition**: Extraction and importation of the dataset
-2. **Data Preprocessing and Cleaning**
-3. **Exploratory Data Analysis (EDA)**
-4. **Feature Engineering**
-5. **Data Preparation for Modeling**
-6. **Model Selection and Training**
-7. **Model Evaluation**
-8. **Insights and Visualization**
+## Method
 
-## Data Preprocessing and Cleaning
+1. **Cleaning.** Categories are encoded as integers. Unknown income is replaced with the most frequent category and unknown education is kept as its own category.
+2. **Outliers.** Rows outside 1.5 interquartile ranges in three variables, or with a quarterly transaction ratio above 1.75, are removed. This leaves 9,102 rows.
+3. **Features.** Twelve standardised variables on account activity and credit are used. Demographic variables and card type are discarded.
+4. **Training.** The data are divided 75/25. The random forest is trained on a balanced undersample. LightGBM is tuned over 81 parameter combinations with five-fold cross-validation.
 
-### Handling Missing Values
-- Identified and counted null values and 'Unknown' entries
-- Filled missing values in `Income_Category` with mode
-- Replaced 'Unknown' in `Education_Level` with a separate category
+A last section, unrelated to the models, assigns random US postal codes to the customers and geocodes them as an API exercise.
 
-### Encoding Categorical Variables
-- Used **Label Encoding** for `Card_Category` and `Education_Level`
-- Applied **One-Hot Encoding** for `Gender`
+## Getting started
 
-### Removing Unnecessary Columns
-- Dropped `CLIENTNUM`, `Marital_Status`, and other non-predictive columns
+```bash
+git clone https://github.com/alanslzrr/Predictive_Customer_Retention_Finance.git
+cd Predictive_Customer_Retention_Finance
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+jupyter notebook customer_retention.ipynb
+```
 
-### Handling Outliers
-- Used **Interquartile Range (IQR)** method to detect and remove outliers in:
-  - `Contacts_Count_12_mon`
-  - `Total_Trans_Ct`
-  - `Months_on_book`
-- Applied custom threshold for `Total_Ct_Chng_Q4_Q1`
+Run the cells up to section 7.1. The notebook downloads the data from Google Drive; `Data_Credit_Card.csv` is an identical copy. With the pinned versions and Python 3.12, a complete run up to that section reproduced the LightGBM and naive Bayes figures exactly. The random forest and the decision tree have no fixed seed and vary slightly.
 
-### Feature Scaling
-- Applied `StandardScaler` to normalize numerical features
+The postal code section no longer runs: `uszipcode` fails with current versions of `sqlalchemy_mate`, `folium` no longer accepts the map tiles requested, and geocoding requires an OpenCage key.
 
-### Dimensionality Reduction
-- Used **Principal Component Analysis (PCA)** for exploratory analysis and potential feature reduction
+## Limitations
 
-## Key Features
-1. **Comprehensive EDA**: Thorough analysis of customer attributes and their relationship with churn.
-2. **Multiple Model Comparison**: Implementation and comparison of various machine learning algorithms.
-3. **Advanced Model Tuning**: Utilization of `GridSearchCV` for optimal hyperparameter selection.
-4. **Robust Evaluation**: Implementation of 5-fold cross-validation for reliable model assessment.
-5. **Feature Importance Analysis**: Identification of key factors influencing customer churn.
-6. **Actionable Insights**: Generation of insights to inform customer retention strategies.
+- **Preprocessing before the split.** Outlier limits and the scaler are computed on all rows, including the test rows. Outliers are also removed from the test split, so the metrics do not cover unusual customers. The removed rows are 10% of the data and include 169 of the 1,627 churned customers.
+- **Test split used for decisions.** The four models and the number of trees in the random forest were compared on the same split that provides the reported metrics. There is no additional untouched test set.
+- **Possible temporal leakage.** The strongest variables summarise activity over twelve months. The dataset has no dates, so it is not possible to check that this activity precedes the decision to leave.
+- **Outdated comments.** Some notes in the notebook quote figures from earlier runs, and the comments on the correlations and on several box plots exchange the two classes. The saved outputs are the reference.
 
-## Machine Learning Highlights
+## Data, authorship and licence
 
-### Cross-Validation
-- **Stratified K-Fold** was implemented to ensure robustness and validate overfitting models.
+The data are the public [Credit Card customers](https://www.kaggle.com/datasets/sakshigoyal7/credit-card-customers) dataset from Kaggle, published there as CC0, without its last two columns.
 
-### Hyperparameter Tuning
-- Utilized `GridSearchCV` to find the optimal combination of hyperparameters for the LightGBM model.
-
-### Model Optimization
-- Employed `force_col_wise=True` in LightGBM to optimize processing time without compromising performance.
-
-### Performance Metrics
-- Achieved high accuracy (97.01%) with low standard deviation (0.25%) across cross-validation folds, indicating stable and consistent model performance.
-
-## Model Performance
-The **LightGBM model**, after hyperparameter tuning and cross-validation, demonstrated excellent performance:
-- **Average Accuracy**: 97.01%
-- **Standard Deviation**: 0.25%
-- High precision, recall, F1-score, and ROC AUC for both churn and non-churn classes
-
-## Contributing
-Contributions to this project are welcome. Please fork the repository and submit a pull request with your proposed changes.
-
-## License
-This project is open-source and available under the MIT License.
+Developed by Alan Salazar in 2023. The code is released under the [MIT License](LICENSE), which does not cover the dataset.
