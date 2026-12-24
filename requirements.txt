@@ -1,4 +1,4 @@
-# Verified with Python 3.12
+# Requires Python 3.12 or later (verified with 3.12)
 pandas==2.3.3
 numpy==2.5.5
 scikit-learn==1.10.0
