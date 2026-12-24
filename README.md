@@ -35,23 +35,25 @@ A last section, unrelated to the models, assigns random US postal codes to the c
 
 ## Getting started
 
+Python 3.12 or later is required.
+
 ```bash
 git clone https://github.com/alanslzrr/Predictive_Customer_Retention_Finance.git
 cd Predictive_Customer_Retention_Finance
-python3 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 jupyter notebook customer_retention.ipynb
 ```
 
-Run the cells up to section 7.1. The notebook downloads the data from Google Drive; `Data_Credit_Card.csv` is an identical copy. With the pinned versions and Python 3.12, a complete run up to that section reproduced the LightGBM and naive Bayes figures exactly. The random forest and the decision tree have no fixed seed and vary slightly.
+Run the cells up to section 7.1. The notebook downloads the data from Google Drive; `Data_Credit_Card.csv` is an identical copy. With the pinned versions and Python 3.12, a complete run up to that section reproduced the LightGBM and naive Bayes figures exactly. The random forest and the decision tree have no fixed seed and vary slightly. The run writes five model files (`*.p1`, `*.p`) to the root of the repository.
 
 The postal code section no longer runs: `uszipcode` fails with current versions of `sqlalchemy_mate`, `folium` no longer accepts the map tiles requested, and geocoding requires an OpenCage key.
 
 ## Limitations
 
 - **Preprocessing before the split.** Outlier limits and the scaler are computed on all rows, including the test rows. Outliers are also removed from the test split, so the metrics do not cover unusual customers. The removed rows are 10% of the data and include 169 of the 1,627 churned customers.
-- **Test split used for decisions.** The four models and the number of trees in the random forest were compared on the same split that provides the reported metrics. There is no additional untouched test set.
+- **Test split used for decisions.** The four models and the number of trees in the random forest were compared on the same split that provides the reported metrics. According to a note in the notebook, outlier removal was also added after a first training, because it improved precision. There is no additional untouched test set.
 - **Possible temporal leakage.** The strongest variables summarise activity over twelve months. The dataset has no dates, so it is not possible to check that this activity precedes the decision to leave.
 - **Outdated comments.** Some notes in the notebook quote figures from earlier runs, and the comments on the correlations and on several box plots exchange the two classes. The saved outputs are the reference.
 
