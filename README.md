@@ -1,6 +1,10 @@
 # Credit Card Customer Churn Prediction
 
-Binary classification of credit card customers who close their account. The project is a single notebook, written in Spanish, that explores and cleans 10,127 customer records and compares four classifiers: LightGBM, random forest, decision tree and Gaussian naive Bayes. The selected LightGBM model reaches 97.0% accuracy on a held-out split where always predicting "no churn" gives 83.8%, and finds 325 of the 368 customers who left.
+**Identify the customers who are likely to close their credit card account.**
+
+This project comes from the need to recognise the customers at risk before they leave, while there is still time to act. Its main value is a selection precise enough to focus a retention campaign: in the test data, the model finds 325 of the 368 customers who left, with 26 false alarms.
+
+The task is a binary classification. The project is a single notebook, written in Spanish, that explores and cleans 10,127 customer records and compares four classifiers: LightGBM, random forest, decision tree and Gaussian naive Bayes. The selected LightGBM model reaches 97.0% accuracy on a held-out split where always predicting "no churn" gives 83.8%, and finds 325 of the 368 customers who left.
 
 **Technologies:** Python, pandas, scikit-learn, LightGBM, imbalanced-learn, Matplotlib, seaborn, Plotly, Jupyter.
 
